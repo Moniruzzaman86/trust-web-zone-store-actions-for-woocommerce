@@ -1,0 +1,37 @@
+{
+  "landingPage": "/wp-admin/admin.php?page=twzsa-settings",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "trust-web-zone-store-actions-for-woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire '/wordpress/wp-load.php';\nwp_set_current_user(1);\ndelete_transient('_wc_activation_redirect');\nupdate_option('woocommerce_currency','USD');\nupdate_option('woocommerce_onboarding_profile', array('skipped'=>true));\nupdate_option('woocommerce_task_list_hidden','yes');\nupdate_option('woocommerce_coming_soon','no');\n$names = array(array('Organic Cotton T-Shirt',24,3),array('Canvas Tote Bag',18,40),array('Ceramic Coffee Mug',14,2),array('Wool Beanie',22,25));\n$ids = array();\nforeach ($names as $n) { $p = new WC_Product_Simple(); $p->set_name($n[0]); $p->set_regular_price($n[1]); $p->set_manage_stock(true); $p->set_stock_quantity($n[2]); $p->set_status('publish'); $ids[] = $p->save(); }\n$customers = array(array('Ayesha','Rahman','ayesha@example.com','Dhaka'),array('James','Miller','james@example.com','Chicago'),array('Sofia','Garcia','sofia@example.com','Madrid'));\n$orders = array();\nforeach ($customers as $i => $c) {\n  $o = wc_create_order();\n  $o->add_product(wc_get_product($ids[$i]), 2);\n  $o->add_product(wc_get_product($ids[3]), 1);\n  $a = array('first_name'=>$c[0],'last_name'=>$c[1],'email'=>$c[2],'address_1'=>'12 Market Street','city'=>$c[3],'country'=>'US');\n  $o->set_address($a,'billing'); $o->set_address($a,'shipping');\n  $o->set_payment_method_title('Cash on delivery');\n  $o->calculate_totals(); $o->update_status($i==2 ? 'completed' : 'processing');\n  $orders[] = $o->get_id();\n}\nTWZSA_Plugin::setup();\n$s = TWZSA_Plugin::settings();\n$s['modes'] = array('duplicate_order'=>'approval','add_tracking'=>'auto','adjust_stock'=>'approval','create_coupon'=>'approval','low_stock'=>'auto','sales_summary'=>'auto');\nupdate_option('twzsa_settings',$s);\nTWZSA_Actions::run('add_tracking', array('order_id'=>$orders[2],'carrier'=>'UPS','tracking_number'=>'1Z999AA10123456784','reason'=>'Customer asked for the tracking number by chat.'));\nTWZSA_Actions::run('low_stock', array('threshold'=>5,'reason'=>'Morning stock check.'));\nTWZSA_Actions::run('create_coupon', array('percent'=>30,'valid_days'=>7,'reason'=>'Win back a customer.'));\nTWZSA_Actions::run('adjust_stock', array('product_id'=>$ids[0],'change'=>50,'reason'=>'New delivery of 50 T-shirts arrived from the supplier.'));\nTWZSA_Actions::run('create_coupon', array('percent'=>10,'valid_days'=>14,'code'=>'thanks10','email'=>'james@example.com','reason'=>'Apology for the late delivery on his last order.'));\nTWZSA_Actions::run('duplicate_order', array('order_id'=>$orders[1],'reason'=>'James wants to reorder the same items.'));\necho \"seeded\";\n"
+    }
+  ]
+}
