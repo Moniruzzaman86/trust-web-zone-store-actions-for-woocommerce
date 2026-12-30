@@ -24,7 +24,7 @@ class TWZSA_Actions {
 			'maxLength'   => 200,
 		);
 
-		return array(
+		$definitions = array(
 			'duplicate_order' => array(
 				'label'       => __( 'Duplicate an order', 'trust-web-zone-store-actions-for-woocommerce' ),
 				'description' => __( 'Creates a new pending order with the same customer, addresses, items, shipping, fees and totals as an existing order. It keeps the payment method label but does not copy any payment transaction and does not mark the new order as paid.', 'trust-web-zone-store-actions-for-woocommerce' ),
@@ -175,6 +175,18 @@ class TWZSA_Actions {
 				),
 			),
 		);
+
+		/**
+		 * Filters the descriptions of the actions. An added one has the same parts:
+		 * label, description, readonly, schema, and optionally icon (a dashicon name).
+		 *
+		 * @param array $definitions Action key => description.
+		 */
+		$added = apply_filters( 'twzsa_action_definitions', $definitions );
+		$added = is_array( $added ) ? $definitions + $added : $definitions;
+
+		// Only actions that are known by key, so both lists always match.
+		return array_intersect_key( $added, TWZSA_Plugin::action_keys() );
 	}
 
 	/**
@@ -227,6 +239,14 @@ class TWZSA_Actions {
 					'input'     => $clean,
 				)
 			);
+			/**
+			 * Fires when a request was saved and waits for approval.
+			 *
+			 * @param int    $id     Log row id, 0 if it could not be saved.
+			 * @param string $action Action key.
+			 * @param array  $clean  Checked input.
+			 */
+			do_action( 'twzsa_request_pending', $id, $action, $clean );
 			return array(
 				'status'     => 'pending_approval',
 				'request_id' => $id,
@@ -454,6 +474,24 @@ class TWZSA_Actions {
 				$period          = isset( $input['period'] ) ? (string) $input['period'] : 'last_7_days';
 				$clean['period'] = in_array( $period, array( 'today', 'last_7_days', 'last_30_days', 'this_month' ), true ) ? $period : 'last_7_days';
 				break;
+
+			default:
+				/**
+				 * Filters the checked input of an action an add-on brought.
+				 *
+				 * @param array|WP_Error|null $checked Checked input without the reason, or an error. Null refuses the request.
+				 * @param string              $action  Action key.
+				 * @param array               $input   Raw input.
+				 */
+				$checked = apply_filters( 'twzsa_validate_action', null, $action, $input );
+				if ( is_wp_error( $checked ) ) {
+					return $checked;
+				}
+				if ( ! is_array( $checked ) ) {
+					return new WP_Error( 'twzsa_unknown_action', __( 'Unknown action.', 'trust-web-zone-store-actions-for-woocommerce' ), array( 'status' => 400 ) );
+				}
+				$clean += $checked;
+				break;
 		}
 
 		return $clean;
@@ -480,6 +518,18 @@ class TWZSA_Actions {
 				return self::low_stock( $clean );
 			case 'sales_summary':
 				return self::sales_summary( $clean['period'] );
+		}
+
+		/**
+		 * Filters the result of an action an add-on brought. Input, limits and approval were checked before.
+		 *
+		 * @param array|WP_Error|null $result Result, or null when nobody handles the action.
+		 * @param string              $action Action key.
+		 * @param array               $clean  Checked input.
+		 */
+		$result = apply_filters( 'twzsa_execute_action', null, $action, $clean );
+		if ( is_array( $result ) || is_wp_error( $result ) ) {
+			return $result;
 		}
 		return new WP_Error( 'twzsa_unknown_action', __( 'Unknown action.', 'trust-web-zone-store-actions-for-woocommerce' ) );
 	}
