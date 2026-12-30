@@ -2,12 +2,12 @@
 /**
  * Plugin Name:       Trust Web Zone Store Actions for WooCommerce
  * Description:       Safe store operations for WooCommerce. Duplicate orders, add shipment tracking, and let AI assistants run a few store tasks with limits, an approval queue and an activity log.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 8.2
- * WC tested up to:  11.3
+ * WC tested up to:  11.4
  * Author:            Moniruzzaman Monir
  * Author URI:        https://trustwebzone.com
  * License:           GPLv2 or later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TWZSA_VERSION', '1.0.0' );
+define( 'TWZSA_VERSION', '1.1.0' );
 define( 'TWZSA_FILE', __FILE__ );
 define( 'TWZSA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TWZSA_MIN_PHP', '7.4' );
