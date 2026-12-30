@@ -53,7 +53,9 @@ class TWZSA_Settings {
 		if ( '' === self::$screen || self::$screen !== $hook ) {
 			return;
 		}
-		wp_enqueue_style( 'twzsa-admin', plugins_url( 'assets/admin.css', TWZSA_FILE ), array( 'dashicons' ), TWZSA_VERSION );
+		// The file time makes browsers fetch a changed stylesheet, also within one version.
+		$changed = (int) filemtime( plugin_dir_path( TWZSA_FILE ) . 'assets/admin.css' );
+		wp_enqueue_style( 'twzsa-admin', plugins_url( 'assets/admin.css', TWZSA_FILE ), array( 'dashicons' ), TWZSA_VERSION . '-' . $changed );
 	}
 
 	/**
@@ -105,6 +107,12 @@ class TWZSA_Settings {
 			$allowed              = $writes ? array( 'off', 'auto', 'approval' ) : array( 'off', 'auto' );
 			$out['modes'][ $key ] = in_array( $mode, $allowed, true ) ? $mode : 'off';
 		}
+		// Choices for an add-on that is not running now are kept for when it is back. They have no effect until then.
+		foreach ( TWZSA_Plugin::settings()['modes'] as $key => $mode ) {
+			if ( ! isset( $out['modes'][ $key ] ) && in_array( $mode, array( 'off', 'auto', 'approval' ), true ) ) {
+				$out['modes'][ sanitize_key( $key ) ] = $mode;
+			}
+		}
 
 		$out['max_coupon_percent'] = isset( $input['max_coupon_percent'] ) ? min( 100, max( 1, absint( $input['max_coupon_percent'] ) ) ) : $defaults['max_coupon_percent'];
 		$out['max_coupon_days']    = isset( $input['max_coupon_days'] ) ? min( 365, max( 1, absint( $input['max_coupon_days'] ) ) ) : $defaults['max_coupon_days'];
@@ -129,7 +137,11 @@ class TWZSA_Settings {
 			'low_stock'       => 'warning',
 			'sales_summary'   => 'chart-bar',
 		);
-		return isset( $icons[ $key ] ) ? $icons[ $key ] : 'admin-generic';
+		if ( isset( $icons[ $key ] ) ) {
+			return $icons[ $key ];
+		}
+		$defs = TWZSA_Actions::definitions();
+		return isset( $defs[ $key ]['icon'] ) ? sanitize_html_class( $defs[ $key ]['icon'] ) : 'admin-generic';
 	}
 
 	/**
@@ -163,6 +175,18 @@ class TWZSA_Settings {
 			'approvals' => __( 'Approvals', 'trust-web-zone-store-actions-for-woocommerce' ),
 			'log'       => __( 'Activity log', 'trust-web-zone-store-actions-for-woocommerce' ),
 		);
+		$own  = $tabs;
+
+		/**
+		 * Filters the tabs. An add-on prints its own tab on twzsa_render_tab.
+		 *
+		 * @param array $tabs Tab key => label.
+		 */
+		$added = apply_filters( 'twzsa_tabs', $tabs );
+		$tabs  = is_array( $added ) ? $own + $added : $own;
+		if ( TWZSA_Upgrade::show() ) {
+			$tabs['pro'] = __( 'Go Pro', 'trust-web-zone-store-actions-for-woocommerce' );
+		}
 		if ( ! isset( $tabs[ $tab ] ) ) {
 			$tab = 'overview';
 		}
@@ -193,6 +217,7 @@ class TWZSA_Settings {
 					?>
 				</span>
 				<span class="twzsa-pill twzsa-pill--plain"><?php echo esc_html( 'v' . TWZSA_VERSION ); ?></span>
+				<?php TWZSA_Upgrade::button( $tab ); ?>
 			</div>
 		</header>
 		<?php
@@ -205,7 +230,7 @@ class TWZSA_Settings {
 				),
 				admin_url( 'admin.php' )
 			);
-			$class = 'twzsa-tab' . ( $slug === $tab ? ' is-active' : '' );
+			$class = 'twzsa-tab' . ( 'pro' === $slug ? ' twzsa-tab--pro' : '' ) . ( $slug === $tab ? ' is-active' : '' );
 			echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '"' . ( $slug === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html( $label );
 			if ( 'approvals' === $slug && $pending > 0 ) {
 				echo '<span class="twzsa-count">' . esc_html( number_format_i18n( $pending ) ) . '</span>';
@@ -220,6 +245,15 @@ class TWZSA_Settings {
 			TWZSA_Admin::render_log();
 		} elseif ( 'settings' === $tab ) {
 			self::render_settings();
+		} elseif ( 'pro' === $tab ) {
+			TWZSA_Upgrade::render();
+		} elseif ( ! isset( $own[ $tab ] ) ) {
+			/**
+			 * Prints a tab that was added with twzsa_tabs.
+			 *
+			 * @param string $tab Tab key.
+			 */
+			do_action( 'twzsa_render_tab', $tab );
 		} else {
 			self::render_overview( $pending );
 		}
@@ -336,6 +370,8 @@ class TWZSA_Settings {
 			</ol>
 		</div>
 
+		<?php TWZSA_Upgrade::teaser(); ?>
+
 		<div class="twzsa-card">
 			<h2><?php esc_html_e( 'Recent activity', 'trust-web-zone-store-actions-for-woocommerce' ); ?></h2>
 			<?php
@@ -430,6 +466,7 @@ class TWZSA_Settings {
 						</div>
 					<?php endforeach; ?>
 				</div>
+				<?php TWZSA_Upgrade::actions(); ?>
 			</div>
 
 			<div class="twzsa-card">
