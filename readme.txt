@@ -4,25 +4,31 @@ Tags: woocommerce, ai, mcp, duplicate order, order tracking
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Duplicate orders, add shipment tracking, and let AI assistants run guarded store actions with limits, an approval queue and an activity log.
+Safe AI help for WooCommerce: the AI suggests, you approve. Plus duplicate orders and shipment tracking.
 
 == Description ==
 
-Trust Web Zone Store Actions for WooCommerce gives store owners two things, with one dashboard under WooCommerce > TWZ Store Actions.
+**Safe AI help for WooCommerce. The AI suggests, you approve, and every step is on record.**
 
-**1. Everyday order tools, no AI needed**
+Many store owners would like an AI assistant to help with daily store work, but do not want it changing orders, stock or coupons on its own. Trust Web Zone Store Actions gives an AI assistant a short list of store actions and puts you in charge of each one.
 
-* Duplicate an order from the order screen, or duplicate several orders at once from the order list. The copy is always a new pending order. It keeps the payment method label, but no payment transaction is copied and the order is not marked as paid.
-* Add a carrier and tracking number to any order. Customers see it on their order page and in their order emails.
-* For a known carrier the link to that carrier's tracking page is worked out from the number, so the customer can tap it instead of copying the number somewhere. You can paste your own link instead at any time.
+* **Nothing is on until you turn it on.** Every AI action starts Off, and an action that is Off is hidden from assistants.
+* **Ask me first.** Set any action to "Ask me" and the request waits in an Approvals list. Nothing changes until you click Approve.
+* **Hard limits.** Cap the largest coupon discount, how long a coupon stays valid, and the largest stock change. Requests above a limit are refused.
+* **A full activity log.** Every request is saved with who asked, what was asked, when, the reason the assistant gave, and the result.
 
-**2. Guarded actions for AI assistants**
+You also get two everyday order tools that work with no AI at all.
 
-WordPress 6.9 added the Abilities API, and the MCP Adapter plugin lets AI assistants such as Claude use those abilities. Trust Web Zone Store Actions adds a small set of store actions to that system, with controls that you set:
+**Everyday order tools (no AI needed)**
+
+* **Duplicate orders.** Copy an order from the order screen, or many orders at once from Bulk actions on the order list. The copy is always a new pending order. No payment is copied and nothing is marked as paid.
+* **Shipment tracking.** Add a carrier and tracking number to any order. Customers see it on their order page and in their order emails. For known carriers the tracking link is filled in for you.
+
+**What an AI assistant can do (each one only if you allow it)**
 
 * Duplicate an order
 * Add shipment tracking to an order
@@ -31,16 +37,13 @@ WordPress 6.9 added the Abilities API, and the MCP Adapter plugin lets AI assist
 * Low stock report (read only)
 * Sales summary (read only, no customer details)
 
-**How it keeps you in control**
+There are no refund or delete actions.
 
-* Every AI action starts switched off. Actions that are off are not shown to assistants at all.
-* Each action can be set to run straight away, or to wait for your approval. Waiting requests appear in WooCommerce > TWZ Store Actions > Approvals, and nothing changes until you approve.
-* Limits you choose: largest coupon discount, longest coupon validity, largest stock change.
-* Assistants can only do what the WordPress user they sign in as is allowed to do. The user must be able to manage WooCommerce.
-* Every request is saved in an activity log with who, what, when and the reason the assistant gave.
-* The Overview tab shows what happened in the last 7 days and what is waiting for you.
+**How it connects to AI**
 
-The AI actions need WordPress 6.9 or newer and an MCP-capable client connected through the MCP Adapter plugin. The order tools work on older versions too.
+WordPress 6.9 added the Abilities API, and the free MCP Adapter plugin lets AI assistants such as Claude use those abilities. This plugin adds its store actions to that system. An assistant can only do what the WordPress user it signs in as is allowed to do, and that user must be able to manage WooCommerce.
+
+The AI actions need WordPress 6.9 or newer and the MCP Adapter plugin. The order tools work on older versions too.
 
 **Privacy**
 
@@ -49,19 +52,23 @@ This plugin does not contact any outside service and does not collect data about
 == Installation ==
 
 1. Install and activate WooCommerce.
-2. Upload the plugin folder to `/wp-content/plugins/`, or install it from the Plugins screen, and activate it.
-3. Go to WooCommerce > TWZ Store Actions.
-4. To let an AI assistant connect, install the MCP Adapter plugin, create an application password for a shop manager user, and switch on only the actions you want.
+2. In Plugins > Add New, search for "Trust Web Zone Store Actions", then install and activate it.
+3. Go to WooCommerce > TWZ Store Actions. Duplicate orders and shipment tracking are ready to use.
+4. Optional, for AI: install the MCP Adapter plugin, create an application password for a shop manager user, connect your AI assistant, then in the Settings tab set only the actions you want to "Ask me" or "Run now".
 
 == Frequently Asked Questions ==
 
 = Does it work without AI? =
 
-Yes. Duplicate order and shipment tracking work on their own.
+Yes. Duplicate orders and shipment tracking work on their own, and the AI actions stay Off unless you switch them on.
+
+= Can the AI change my store without me knowing? =
+
+Only if you set an action to "Run now". Set it to "Ask me" and every request waits in WooCommerce > TWZ Store Actions > Approvals until you approve or reject it. Either way, it is written to the activity log.
 
 = Which AI assistants work with it? =
 
-Any client that can talk to the WordPress MCP Adapter. Check the MCP Adapter documentation for setup.
+Any client that can talk to the WordPress MCP Adapter, such as Claude. Check the MCP Adapter documentation for setup.
 
 = Can an assistant refund an order or delete something? =
 
@@ -77,16 +84,42 @@ Type the carrier name anyway. The name is saved and shown to the customer; only 
 
 Developers can add carriers, change a tracking page or remove one with the `twzsa_carriers` filter. It takes an array of carrier name to link template, where `{number}` stands for the tracking number. An empty template means the carrier is offered as a name only, with no automatic link.
 
+= Is there a Pro version? =
+
+There is a separate add-on, sold at [trustwebzone.com](https://trustwebzone.com). It adds undo for AI changes, approval by email, a stock forecast, a store summary email, an import for tracking numbers and more AI actions. This plugin does not need it: nothing here is limited, and the "Go Pro" tab only describes the add-on. It appears on this plugin's own page and is gone once the add-on is active.
+
+= Can developers add their own actions? =
+
+Yes, with the filters `twzsa_action_keys`, `twzsa_action_definitions`, `twzsa_validate_action` and `twzsa_execute_action`. An added action goes through the same switch, permission check, approval list and log as the built-in ones, and starts Off. The action `twzsa_request_pending` fires when a request waits for approval, and `twzsa_tabs` with `twzsa_render_tab` add a tab.
+
 = What happens if I delete the plugin? =
 
 Your settings and the activity log are kept unless you tick "Delete settings and the activity log when the plugin is deleted" before deleting. Shipment tracking saved on orders, and the note that links a duplicate to its original, stay on the orders either way.
 
+== Screenshots ==
+
+1. Overview: what the AI did in the last 7 days and what is waiting for you.
+2. Settings: set each AI action to Off, Run now or Ask me. Everything starts Off.
+3. Approvals: AI requests wait here with the reason given. Nothing changes until you approve.
+4. Activity log: who, what, when and why, for every action.
+5. Shipment tracking on the order screen. Customers get a tracking link.
+6. Duplicate many orders at once from Bulk actions.
+7. Limits the AI cannot go past: coupon discount, coupon days and stock change.
+
 == Changelog ==
+
+= 1.1.0 =
+* New: hooks that let an add-on bring its own actions and tabs.
+* New: a "Go Pro" tab that describes the separate Pro add-on. Nothing in this plugin became limited.
+* Changed: the choice for an action of an add-on is kept while that add-on is switched off.
 
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Prepares the plugin for add-ons. All features stay free and your settings are kept.
 
 = 1.0.0 =
 First release.
