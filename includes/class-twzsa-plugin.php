@@ -51,7 +51,7 @@ final class TWZSA_Plugin {
 	 * @return array Action key => whether it changes data.
 	 */
 	public static function action_keys() {
-		return array(
+		$keys = array(
 			'duplicate_order' => true,
 			'add_tracking'    => true,
 			'adjust_stock'    => true,
@@ -59,6 +59,15 @@ final class TWZSA_Plugin {
 			'low_stock'       => false,
 			'sales_summary'   => false,
 		);
+
+		/**
+		 * Filters the actions, so an add-on can bring its own. An added action also needs
+		 * twzsa_action_definitions, twzsa_validate_action and twzsa_execute_action, and starts Off.
+		 *
+		 * @param array $keys Action key => whether it changes data.
+		 */
+		$added = apply_filters( 'twzsa_action_keys', $keys );
+		return is_array( $added ) ? $keys + array_map( 'boolval', $added ) : $keys;
 	}
 
 	/**
@@ -165,11 +174,13 @@ final class TWZSA_Plugin {
 		require_once TWZSA_DIR . 'includes/class-twzsa-admin.php';
 		require_once TWZSA_DIR . 'includes/class-twzsa-order-tools.php';
 		require_once TWZSA_DIR . 'includes/class-twzsa-tracking.php';
+		require_once TWZSA_DIR . 'includes/class-twzsa-upgrade.php';
 
 		TWZSA_Log::init();
 		TWZSA_Abilities::init();
 		TWZSA_Settings::init();
 		TWZSA_Admin::init();
+		TWZSA_Upgrade::init();
 
 		if ( self::enabled( 'mod_order_tools' ) ) {
 			TWZSA_Order_Tools::init();
