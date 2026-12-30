@@ -3,7 +3,7 @@
 # Trust Web Zone Store Actions for WooCommerce
 
 [![WordPress.org](https://img.shields.io/badge/WordPress.org-approved-21759b?logo=wordpress)](https://wordpress.org/plugins/trust-web-zone-store-actions-for-woocommerce/)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![WordPress](https://img.shields.io/badge/WordPress-6.2%2B%20(AI%3A%206.9%2B)-21759b)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-8.2%2B-96588a)
 ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
@@ -17,6 +17,12 @@ Approved and published on the official WordPress.org plugin directory (December 
 👉 **Try it in your browser (no install):** use *Live Preview* on the WordPress.org page.
 
 ---
+
+## What's new in 1.1.0
+
+- Hooks that let an add-on bring its own actions and tabs.
+- A **Go Pro** tab that describes the separate Pro add-on. Nothing in this plugin became limited.
+- Your choice for an add-on's action is kept while that add-on is switched off.
 
 ## Why I built it
 
@@ -56,6 +62,7 @@ Built on the **WordPress Abilities API** (WordPress 6.9) and the **MCP Adapter**
 - Capability checks, nonces and escaping on every admin action; prefixed code (`twzsa`).
 - No external calls, no tracking. The activity log stays in your own database with configurable retention.
 - Developer filter `twzsa_carriers` to add or change shipment carriers.
+- Hooks for add-ons since 1.1.0, such as `twzsa_action_keys`, `twzsa_execute_action` and `twzsa_tabs`.
 
 ## Install from source
 1. Download this repo as a zip and rename the folder to `trust-web-zone-store-actions-for-woocommerce`.
@@ -63,6 +70,9 @@ Built on the **WordPress Abilities API** (WordPress 6.9) and the **MCP Adapter**
 3. Open **WooCommerce > TWZ Store Actions**.
 
 See [docs/getting-started.md](docs/getting-started.md) for the full guide.
+
+## Pro add-on
+[Store Actions Pro](https://trustwebzone.com/store-actions-pro/) is a separate paid add-on with undo, approval by email, a stock forecast, summary emails and tracking import. Its code is not in this repository.
 
 ## Author
 **Moniruzzaman Monir** · [Trust Web Zone](https://trustwebzone.com)
